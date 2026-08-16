@@ -1,0 +1,23 @@
+# data (100G+) — never commit
+data/
+
+# training outputs
+weights/
+logs/
+dist/
+
+# python
+__pycache__/
+*.pyc
+.venv*/
+.venv-*/
+
+# archives / bundles
+*.tar.gz
+*.zip
+
+# credentials
+.kaggle/
+*.env
+access_token
+kaggle.json
