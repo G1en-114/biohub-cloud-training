@@ -15,6 +15,7 @@ __pycache__/
 # archives / bundles
 *.tar.gz
 *.zip
+!trained_weights/weights.zip
 
 # credentials
 .kaggle/

@@ -515,7 +515,9 @@ def predict(
 ) -> None:
     """Run inference on the test split and save predictions as .geff files."""
     if debug_video is not None:
-        test_names = [debug_video.name]
+        # Use the stem so outputs are named "<dataset>.geff" (a ".zarr" suffix
+        # would otherwise leak into the output file name).
+        test_names = [debug_video.stem]
         data_dir = debug_video.parent
     else:
         folds = json.loads(splits_file.read_text())
@@ -525,14 +527,22 @@ def predict(
 
     from dataspec import PREDICTIONS_PATH
     output_dir = PREDICTIONS_PATH / USERNAME / method / f"split_{fold}"
-    if output_dir.exists():
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if debug_video is not None:
+        # Remove only this video's previous output so sequential per-video
+        # runs (one per LOO fold) do not delete each other's geffs.
+        stale = output_dir / f"{test_names[0]}.geff"
+        if stale.is_dir():
+            shutil.rmtree(stale, ignore_errors=True)
+        else:
+            stale.unlink(missing_ok=True)
+    else:
         import shutil
         for old in output_dir.glob("*.geff"):
             if old.is_dir():
                 shutil.rmtree(old)
             else:
                 old.unlink()
-    output_dir.mkdir(parents=True, exist_ok=True)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, window_size, downsample = load_model(weights_path, device)
